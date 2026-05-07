@@ -29,3 +29,10 @@ Thumbs.db
 # Env
 .env
 *.log
+
+# RadioML data (large files)
+data/RML2016.10a_dict.pkl
+data/radioml2016/
+data/radioml2016.zip
+data/fewshot_amc/*/train/images/
+data/fewshot_amc/*/test/images/
