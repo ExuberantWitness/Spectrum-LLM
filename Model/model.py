@@ -340,15 +340,20 @@ class ConformerEncoder(nn.Module):
 
 # 6. 最终分类器
 class ConformerClassifier(nn.Module):
-    def __init__(self, input_dim, model_dim, num_heads, num_layers, ff_hidden_dim, num_classes, max_len=1024):
+    def __init__(self, input_dim, model_dim, num_heads, num_layers, ff_hidden_dim, num_classes, max_len=1024, pretrained_path=None):
         super(ConformerClassifier, self).__init__()
         self.encoder = ConformerEncoder(input_dim, model_dim, num_heads, num_layers, ff_hidden_dim, max_len)
-        state_dict = torch.load("Checkpoint/pretrain_model_full.pt")
-        self.encoder.load_state_dict(state_dict)
-        inject_lora(self.encoder, target_modules=["query", "key", "value", "output", "fc1", "fc2"], r=16, alpha=32)
-        for name, param in self.encoder.named_parameters():
-            if "lora_" not in name:
-                param.requires_grad = False
+
+        if pretrained_path is not None:
+            state_dict = torch.load(pretrained_path, map_location="cpu", weights_only=True)
+            self.encoder.load_state_dict(state_dict)
+            print(f"Loaded pretrained encoder from {pretrained_path}")
+            inject_lora(self.encoder, target_modules=["query", "key", "value", "output", "fc1", "fc2"], r=16, alpha=32)
+            for name, param in self.encoder.named_parameters():
+                if "lora_" not in name:
+                    param.requires_grad = False
+        else:
+            print("No pretrained checkpoint — training full encoder from scratch")
 
         self.gru = nn.GRU(model_dim, model_dim, batch_first=True, bidirectional=True)
         self.dropout = nn.Dropout(0.2)

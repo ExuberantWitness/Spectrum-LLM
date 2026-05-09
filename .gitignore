@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pt
+*.pth
+*.npy
+pretrain_log.txt
+amc_log.txt
+Data/
+Checkpoint/
+Results/
+Confusion_matrix/

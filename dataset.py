@@ -5,12 +5,10 @@ import numpy as np
 import pickle
 from torch.utils.data import Dataset, DataLoader
 import h5py
-from Args.args import parse_args
 from tqdm import tqdm
 import h5py
 from torchsummary import summary
 from utils import standardize_IQ, iq2ap, add_noise, create_mask
-args = parse_args()
 class IQDataset(Dataset):
     def __init__(self, datas, labels, snrs):
         super(IQDataset, self).__init__()
